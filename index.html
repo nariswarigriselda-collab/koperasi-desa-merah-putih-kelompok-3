@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koperasi Desa Merah Putih — Sistem Basis Data Relasional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #b91c1c;
+            --primary-dark: #7f1d1d;
+            --slate-dark: #0f172a;
+            --bg-soft: #f8fafc;
+            --card-border: rgba(226, 232, 240, 0.85);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-soft);
+            color: #1e293b;
+        }
+
+        /* Navbar Glassmorphism */
+        .navbar-custom {
+            background: rgba(15, 23, 42, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.8rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            padding: 6px 10px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: #cbd5e1 !important;
+            padding: 0.5rem 0.95rem !important;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Hero Banner */
+        .hero-banner {
+            background: radial-gradient(circle at top right, #991b1b 0%, #0f172a 65%);
+            color: #ffffff;
+            border-radius: 24px;
+            padding: 2.5rem 2.25rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -15px rgba(15, 23, 42, 0.35);
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            margin-bottom: 1rem;
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 1.35rem;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
+        }
+
+        .icon-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        /* Content Cards */
+        .content-card {
+            background: #ffffff;
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+        }
+
+        .content-card .card-header {
+            background: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 1.05rem 1.35rem;
+            font-weight: 700;
+            font-size: 0.96rem;
+        }
+
+        /* Tables */
+        .table thead th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.85rem 1rem;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+        }
+
+        /* Forms & Buttons */
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            padding: 0.52rem 0.85rem;
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #b91c1c;
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+        }
+
+        .btn {
+            border-radius: 10px;
+            padding: 0.52rem 1.05rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .section-page {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .section-page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .footer-custom {
+            margin-top: 4rem;
+            padding: 1.5rem 0;
+            border-top: 1px solid #e2e8f0;
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#" onclick="switchTab('dashboard'); return false;">
+            <span class="brand-badge"><i class="bi bi-bank2 text-white"></i></span>
+            <span>KopDes <span class="text-danger">Merah Putih</span></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto gap-1 align-items-lg-center">
+                <li class="nav-item"><a class="nav-link active" id="nav-dashboard" onclick="switchTab('dashboard')">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" id="nav-anggota" onclick="switchTab('anggota')">Data Anggota</a></li>
+                <li class="nav-item"><a class="nav-link" id="nav-simpanan" onclick="switchTab('simpanan')">Simpanan</a></li>
+                <li class="nav-item"><a class="nav-link" id="nav-pinjaman" onclick="switchTab('pinjaman')">Pinjaman & Angsuran</a></li>
+                <li class="nav-item"><a class="nav-link" id="nav-sembako" onclick="switchTab('sembako')">Unit Sembako</a></li>
+                <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                    <button class="btn btn-sm btn-outline-light" onclick="resetDemoData()" title="Kembalikan ke data awal SQL">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Data
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4">
+    <!-- Global Alert Container -->
+    <div id="alertBox"></div>
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <div id="tab-dashboard" class="section-page active">
+        <!-- Hero Banner -->
+        <div class="hero-banner mb-4">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="hero-pill">
+                        <i class="bi bi-database-check text-warning"></i>
+                        <span>PROYEK AKHIR BASIS DATA • KELOMPOK 3 PTI UNESA</span>
+                    </div>
+                    <h1 class="display-6 mb-2" style="font-weight: 800;">
+                        Sistem Informasi Koperasi Desa Merah Putih
+                    </h1>
+                    <p class="text-white-50 mb-4" style="max-width: 640px;">
+                        Simulasi interaktif basis data relasional (3NF) untuk pengelolaan keanggotaan warga desa, transaksi simpanan, pengajuan pinjaman & angsuran, serta unit usaha sembako.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button onclick="switchTab('simpanan')" class="btn btn-danger px-4">
+                            <i class="bi bi-plus-circle me-1"></i> Catat Simpanan
+                        </button>
+                        <button onclick="switchTab('pinjaman')" class="btn btn-outline-light px-4">
+                            <i class="bi bi-cash-stack me-1"></i> Kelola Pinjaman
+                        </button>
+                        <button onclick="switchTab('anggota')" class="btn btn-light text-dark px-4">
+                            <i class="bi bi-person-plus me-1"></i> Daftar Anggota
+                        </button>
+                    </div>
+                </div>
+                <div class="col-lg-4 d-none d-lg-block text-end">
+                    <div class="p-3 rounded-4 d-inline-block text-start" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);">
+                        <div class="small text-white-50 mb-1">Arsitektur Basis Data</div>
+                        <div class="fw-bold text-success mb-2"><i class="bi bi-circle-fill small me-1"></i> Skema 3NF Sinkron</div>
+                        <div class="small text-white-50">DB: <code class="text-warning">db_koperasi_merah_putih</code></div>
+                        <div class="small text-white-50">Struktur: <strong>7 Tabel Relasional</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4 Kartu Statistik -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-card h-100 d-flex align-items-center gap-3">
+                    <div class="icon-box bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-semibold">ANGGOTA AKTIF</div>
+                        <h4 class="fw-bold mb-0" id="statAnggota">0 Warga</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-card h-100 d-flex align-items-center gap-3">
+                    <div class="icon-box bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-semibold">TOTAL SIMPANAN</div>
+                        <h5 class="fw-bold mb-0 text-success" id="statSimpanan">Rp 0</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-card h-100 d-flex align-items-center gap-3">
+                    <div class="icon-box bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-coin"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-semibold">PINJAMAN AKTIF</div>
+                        <h5 class="fw-bold mb-0 text-dark" id="statPinjaman">Rp 0</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-card h-100 d-flex align-items-center gap-3">
+                    <div class="icon-box bg-danger bg-opacity-10 text-danger">
+                        <i class="bi bi-shop"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-semibold">OMZET SEMBAKO</div>
+                        <h5 class="fw-bold mb-0 text-danger" id="statSembako">Rp 0</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabel Hasil Kueri DQL -->
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="content-card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-geo-alt-fill text-danger me-2"></i>Rekap Simpanan per Dusun</span>
+                        <span class="badge bg-light text-dark border">GROUP BY</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Wilayah Dusun</th>
+                                    <th class="text-center">Setoran</th>
+                                    <th class="text-end">Total Saldo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tblDqlDusun"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="content-card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-graph-up-arrow text-primary me-2"></i>Pinjaman di Atas Rata-Rata</span>
+                        <span class="badge bg-light text-dark border">SUBQUERY AVG</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nama Anggota</th>
+                                    <th class="text-end">Nominal Pinjaman</th>
+                                    <th class="text-center">Tenor</th>
+                                    <th class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tblDqlSubquery"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 2: DATA ANGGOTA ==================== -->
+    <div id="tab-anggota" class="section-page">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="content-card">
+                    <div class="card-header">
+                        <i class="bi bi-person-plus-fill text-danger me-2"></i>Pendaftaran Anggota Baru
+                    </div>
+                    <div class="p-3">
+                        <form id="formAnggota" onsubmit="tambahAnggota(event)">
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">NIK (16 Digit)</label>
+                                <input type="text" id="inpNik" maxlength="16" class="form-control" required placeholder="352301...">
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Nama Lengkap</label>
+                                <input type="text" id="inpNama" class="form-control" required placeholder="Nama lengkap warga">
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-7">
+                                    <label class="form-label small fw-semibold">Dusun (Atomik)</label>
+                                    <select id="inpDusun" class="form-select" required>
+                                        <option value="Krajan">Krajan</option>
+                                        <option value="Melati">Melati</option>
+                                        <option value="Mawar">Mawar</option>
+                                        <option value="Kenanga">Kenanga</option>
+                                    </select>
+                                </div>
+                                <div class="col-5">
+                                    <label class="form-label small fw-semibold">RW (Atomik)</label>
+                                    <input type="text" id="inpRw" maxlength="5" class="form-control" required placeholder="01">
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Nomor HP</label>
+                                <input type="text" id="inpHp" maxlength="15" class="form-control" required placeholder="0812...">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Tanggal Daftar</label>
+                                <input type="date" id="inpTglDaftar" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100">Simpan Anggota</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="content-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-people-fill text-primary me-2"></i>Daftar Anggota Koperasi (Anggota_Desa)</span>
+                        <span class="badge bg-light text-dark border" id="badgeTotalAnggota">0 Data</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>NIK & Nama</th>
+                                    <th>Domisili (Dusun / RW)</th>
+                                    <th>No. HP</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tblAnggota"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 3: SIMPANAN ==================== -->
+    <div id="tab-simpanan" class="section-page">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="content-card">
+                    <div class="card-header">
+                        <i class="bi bi-wallet2 text-success me-2"></i>Input Setoran Simpanan
+                    </div>
+                    <div class="p-3">
+                        <form id="formSimpanan" onsubmit="tambahSimpanan(event)">
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Anggota Aktif</label>
+                                <select id="simAnggota" class="form-select" required></select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Jenis Simpanan</label>
+                                <select id="simJenis" class="form-select" required onchange="updateNominalDefault()"></select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Pengurus Pencatat</label>
+                                <select id="simPengurus" class="form-select" required></select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Tanggal Setor</label>
+                                <input type="date" id="simTgl" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Nominal Simpanan (Rp)</label>
+                                <input type="number" id="simNominal" min="1000" step="500" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">Catat Simpanan</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="content-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-clock-history text-primary me-2"></i>Riwayat Transaksi Simpanan (INNER JOIN 4 Tabel)</span>
+                        <span class="badge bg-light text-dark border" id="badgeTotalSimpanan">0 Transaksi</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Anggota</th>
+                                    <th>Jenis</th>
+                                    <th>Tanggal</th>
+                                    <th class="text-end">Nominal</th>
+                                    <th>Pengurus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tblSimpanan"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 4: PINJAMAN & ANGSURAN ==================== -->
+    <div id="tab-pinjaman" class="section-page">
+        <div class="row g-4 mb-4">
+            <!-- Form Pengajuan Pinjaman -->
+            <div class="col-lg-6">
+                <div class="content-card h-100">
+                    <div class="card-header">
+                        <i class="bi bi-cash-coin text-warning me-2"></i>Form Pengajuan Pinjaman Baru
+                    </div>
+                    <div class="p-3">
+                        <form id="formPinjaman" onsubmit="tambahPinjaman(event)">
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Anggota Pemohon</label>
+                                    <select id="pinAnggota" class="form-select" required></select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Pengurus Validasi</label>
+                                    <select id="pinPengurus" class="form-select" required></select>
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Nominal Pinjaman (Rp)</label>
+                                    <input type="number" id="pinJumlah" min="100000" step="50000" class="form-control" required placeholder="2000000">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-semibold">Bunga (%)</label>
+                                    <input type="number" id="pinBunga" step="0.1" value="1.5" class="form-control" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-semibold">Tenor (Bln)</label>
+                                    <input type="number" id="pinTenor" min="1" max="24" value="3" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-5">
+                                    <label class="form-label small fw-semibold">Tanggal Pinjam</label>
+                                    <input type="date" id="pinTgl" class="form-control" required>
+                                </div>
+                                <div class="col-md-7">
+                                    <label class="form-label small fw-semibold">Catatan Validasi</label>
+                                    <input type="text" id="pinCatatan" class="form-control" placeholder="Disetujui sesuai saldo simpanan" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100">Ajukan & Setujui Pinjaman</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Pembayaran Angsuran -->
+            <div class="col-lg-6">
+                <div class="content-card h-100">
+                    <div class="card-header">
+                        <i class="bi bi-receipt-cutoff text-success me-2"></i>Form Pembayaran Angsuran
+                    </div>
+                    <div class="p-3">
+                        <form id="formAngsuran" onsubmit="tambahAngsuran(event)">
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Pilih Pinjaman Aktif</label>
+                                <select id="angPinjaman" class="form-select" required onchange="autoAngsuranKe()"></select>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Pengurus Penerima</label>
+                                    <select id="angPengurus" class="form-select" required></select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Angsuran Ke-</label>
+                                    <input type="number" id="angKe" min="1" value="1" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-5">
+                                    <label class="form-label small fw-semibold">Tanggal Bayar</label>
+                                    <input type="date" id="angTgl" class="form-control" required>
+                                </div>
+                                <div class="col-md-7">
+                                    <label class="form-label small fw-semibold">Nominal Bayar (Rp)</label>
+                                    <input type="number" id="angNominal" min="10000" step="1000" class="form-control" required placeholder="530000">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">Simpan Pembayaran Angsuran</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabel Pinjaman & Angsuran -->
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="content-card">
+                    <div class="card-header">Daftar Pengajuan Pinjaman (Pengajuan_Pinjaman)</div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Anggota & Catatan</th>
+                                    <th class="text-end">Pinjaman</th>
+                                    <th class="text-center">Tenor</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tblPinjaman"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="content-card">
+                    <div class="card-header">Riwayat Angsuran Terbaru (Angsuran)</div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Pinj.</th>
+                                    <th>Anggota</th>
+                                    <th class="text-center">Ke-</th>
+                                    <th class="text-end">Nominal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tblAngsuran"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 5: UNIT SEMBAKO ==================== -->
+    <div id="tab-sembako" class="section-page">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="content-card">
+                    <div class="card-header">
+                        <i class="bi bi-cart-plus-fill text-danger me-2"></i>Input Transaksi Sembako
+                    </div>
+                    <div class="p-3">
+                        <form id="formSembako" onsubmit="tambahSembako(event)">
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Anggota Pembeli</label>
+                                <select id="semAnggota" class="form-select" required></select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Kasir / Pengurus</label>
+                                <select id="semPengurus" class="form-select" required></select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Tanggal Belanja</label>
+                                <input type="date" id="semTgl" class="form-control" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Nama Barang</label>
+                                <input type="text" id="semBarang" class="form-control" required placeholder="Beras Premium 5kg">
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-4">
+                                    <label class="form-label small fw-semibold">Jumlah</label>
+                                    <input type="number" id="semJumlah" min="1" value="1" class="form-control" required>
+                                </div>
+                                <div class="col-8">
+                                    <label class="form-label small fw-semibold">Total Harga (Rp)</label>
+                                    <input type="number" id="semTotal" min="1000" step="500" class="form-control" required placeholder="72500">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100">Simpan Transaksi</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="content-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-bag-check-fill text-primary me-2"></i>Riwayat Belanja Unit Usaha Sembako</span>
+                        <span class="badge bg-light text-dark border" id="badgeTotalSembako">0 Transaksi</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Anggota & Tanggal</th>
+                                    <th>Barang</th>
+                                    <th class="text-center">Qty</th>
+                                    <th class="text-end">Total</th>
+                                    <th class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tblSembako"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer-custom text-center">
+    <div class="container">
+        <p class="mb-0"><strong>Sistem Informasi Koperasi Desa Merah Putih</strong> — Proyek Akhir Mata Kuliah Basis Data (Kelompok 3, S1 Pendidikan Teknologi Informasi, UNESA 2026)</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ==================== DATASET AWAL (SESUAI SQL FINAL REVISI) ====================
+const DEFAULT_DB = {
+    anggota: [
+        { id_anggota: 1, nik: '3523011001900001', nama_anggota: 'Budi Santoso', dusun: 'Krajan', rw: '02', no_hp: '081234560001', tgl_daftar: '2026-01-05', status_aktif: 'Aktif' },
+        { id_anggota: 2, nik: '3523012002920002', nama_anggota: 'Rina Wati', dusun: 'Melati', rw: '01', no_hp: '081234560002', tgl_daftar: '2026-01-06', status_aktif: 'Aktif' },
+        { id_anggota: 3, nik: '3523011503850003', nama_anggota: 'Ahmad Fauzi', dusun: 'Melati', rw: '04', no_hp: '081234560003', tgl_daftar: '2026-01-08', status_aktif: 'Aktif' },
+        { id_anggota: 4, nik: '3523015504880004', nama_anggota: 'Siti Nurhaliza', dusun: 'Mawar', rw: '03', no_hp: '081234560004', tgl_daftar: '2026-01-10', status_aktif: 'Aktif' },
+        { id_anggota: 5, nik: '3523011205800005', nama_anggota: 'Dedi Kurniawan', dusun: 'Melati', rw: '02', no_hp: '081234560005', tgl_daftar: '2026-01-12', status_aktif: 'Aktif' },
+        { id_anggota: 6, nik: '3523016006950006', nama_anggota: 'Lestari Indah', dusun: 'Kenanga', rw: '04', no_hp: '081234560006', tgl_daftar: '2026-01-15', status_aktif: 'Aktif' },
+        { id_anggota: 7, nik: '3523010507820007', nama_anggota: 'Hendra Wijaya', dusun: 'Mawar', rw: '01', no_hp: '081234560007', tgl_daftar: '2026-01-18', status_aktif: 'Aktif' },
+        { id_anggota: 8, nik: '3523014808910008', nama_anggota: 'Dewi Sartika', dusun: 'Kenanga', rw: '02', no_hp: '081234560008', tgl_daftar: '2026-01-20', status_aktif: 'Aktif' },
+        { id_anggota: 9, nik: '3523012209870009', nama_anggota: 'Rizky Pratama', dusun: 'Krajan', rw: '03', no_hp: '081234560009', tgl_daftar: '2026-01-22', status_aktif: 'Aktif' },
+        { id_anggota: 10, nik: '3523016510930010', nama_anggota: 'Nurul Hidayah', dusun: 'Mawar', rw: '02', no_hp: '081234560010', tgl_daftar: '2026-01-25', status_aktif: 'Nonaktif' }
+    ],
+    pengurus: [
+        { id_pengurus: 1, nama_pengurus: 'Siti Aminah', jabatan: 'Ketua Koperasi', no_hp: '085700010001' },
+        { id_pengurus: 2, nama_pengurus: 'Joko Susilo', jabatan: 'Bendahara Umum', no_hp: '085700010002' },
+        { id_pengurus: 3, nama_pengurus: 'Ratna Sari', jabatan: 'Sekretaris', no_hp: '085700010003' },
+        { id_pengurus: 4, nama_pengurus: 'Bambang Pamungkas', jabatan: 'Staff Simpan Pinjam 1', no_hp: '085700010004' },
+        { id_pengurus: 5, nama_pengurus: 'Yuni Shara', jabatan: 'Staff Simpan Pinjam 2', no_hp: '085700010005' },
+        { id_pengurus: 6, nama_pengurus: 'Eko Patrio', jabatan: 'Kepala Unit Sembako', no_hp: '085700010006' },
+        { id_pengurus: 7, nama_pengurus: 'Maya Estianty', jabatan: 'Kasir Unit Sembako 1', no_hp: '085700010007' },
+        { id_pengurus: 8, nama_pengurus: 'Taufik Hidayat', jabatan: 'Kasir Unit Sembako 2', no_hp: '085700010008' },
+        { id_pengurus: 9, nama_pengurus: 'Rina Nose', jabatan: 'Pengawas Internal 1', no_hp: '085700010009' },
+        { id_pengurus: 10, nama_pengurus: 'Andre Taulany', jabatan: 'Pengawas Internal 2', no_hp: '085700010010' }
+    ],
+    jenis_simpanan: [
+        { id_jenis_simpanan: 1, nama_jenis: 'Pokok', nominal_wajib_setor: 500000, keterangan: 'Dibayarkan satu kali saat pertama mendaftar menjadi anggota koperasi' },
+        { id_jenis_simpanan: 2, nama_jenis: 'Wajib', nominal_wajib_setor: 125000, keterangan: 'Penyesuaian simpanan wajib hasil Rapat Anggota Tahunan (RAT)' },
+        { id_jenis_simpanan: 3, nama_jenis: 'Sukarela', nominal_wajib_setor: 0, keterangan: 'Simpanan bebas tanpa batas nominal minimal untuk tabungan anggota' }
+    ],
+    transaksi_simpanan: [
+        { id_simpanan: 1, id_anggota: 1, id_jenis_simpanan: 1, id_pengurus: 2, tgl_simpan: '2026-01-05', nominal_simpan: 500000 },
+        { id_simpanan: 2, id_anggota: 1, id_jenis_simpanan: 2, id_pengurus: 2, tgl_simpan: '2026-02-05', nominal_simpan: 1000000 },
+        { id_simpanan: 3, id_anggota: 2, id_jenis_simpanan: 1, id_pengurus: 2, tgl_simpan: '2026-01-06', nominal_simpan: 500000 },
+        { id_simpanan: 4, id_anggota: 2, id_jenis_simpanan: 2, id_pengurus: 4, tgl_simpan: '2026-02-06', nominal_simpan: 1500000 },
+        { id_simpanan: 5, id_anggota: 3, id_jenis_simpanan: 1, id_pengurus: 4, tgl_simpan: '2026-01-08', nominal_simpan: 500000 },
+        { id_simpanan: 6, id_anggota: 3, id_jenis_simpanan: 2, id_pengurus: 4, tgl_simpan: '2026-02-08', nominal_simpan: 200000 },
+        { id_simpanan: 7, id_anggota: 4, id_jenis_simpanan: 1, id_pengurus: 5, tgl_simpan: '2026-01-10', nominal_simpan: 500000 },
+        { id_simpanan: 8, id_anggota: 4, id_jenis_simpanan: 3, id_pengurus: 5, tgl_simpan: '2026-02-10', nominal_simpan: 750000 },
+        { id_simpanan: 9, id_anggota: 5, id_jenis_simpanan: 1, id_pengurus: 2, tgl_simpan: '2026-01-12', nominal_simpan: 500000 },
+        { id_simpanan: 10, id_anggota: 5, id_jenis_simpanan: 2, id_pengurus: 2, tgl_simpan: '2026-02-12', nominal_simpan: 300000 },
+        { id_simpanan: 11, id_anggota: 6, id_jenis_simpanan: 1, id_pengurus: 4, tgl_simpan: '2026-01-15', nominal_simpan: 500000 },
+        { id_simpanan: 12, id_anggota: 6, id_jenis_simpanan: 3, id_pengurus: 4, tgl_simpan: '2026-02-15', nominal_simpan: 400000 },
+        { id_simpanan: 13, id_anggota: 7, id_jenis_simpanan: 1, id_pengurus: 5, tgl_simpan: '2026-01-18', nominal_simpan: 500000 },
+        { id_simpanan: 14, id_anggota: 8, id_jenis_simpanan: 1, id_pengurus: 2, tgl_simpan: '2026-01-20', nominal_simpan: 500000 },
+        { id_simpanan: 15, id_anggota: 9, id_jenis_simpanan: 1, id_pengurus: 4, tgl_simpan: '2026-01-22', nominal_simpan: 500000 }
+    ],
+    pengajuan_pinjaman: [
+        { id_pinjaman: 1, id_anggota: 1, id_pengurus: 1, tgl_pinjam: '2026-10-01', jumlah_pinjaman: 3000000, bunga_persen: 1.5, tenor_bulan: 3, status_pinjaman: 'Lunas', catatan_validasi: 'Lunas seluruh cicilan pada Desember 2026' },
+        { id_pinjaman: 2, id_anggota: 2, id_pengurus: 2, tgl_pinjam: '2026-10-05', jumlah_pinjaman: 5000000, bunga_persen: 1.2, tenor_bulan: 3, status_pinjaman: 'Aktif', catatan_validasi: 'Disetujui prioritas saldo tinggi' },
+        { id_pinjaman: 3, id_anggota: 3, id_pengurus: 1, tgl_pinjam: '2026-03-10', jumlah_pinjaman: 1500000, bunga_persen: 1.5, tenor_bulan: 3, status_pinjaman: 'Lunas', catatan_validasi: 'Pinjaman pertama lunas' },
+        { id_pinjaman: 4, id_anggota: 4, id_pengurus: 4, tgl_pinjam: '2026-04-12', jumlah_pinjaman: 2000000, bunga_persen: 1.5, tenor_bulan: 4, status_pinjaman: 'Lunas', catatan_validasi: 'Pembayaran tepat waktu' },
+        { id_pinjaman: 5, id_anggota: 5, id_pengurus: 5, tgl_pinjam: '2026-05-15', jumlah_pinjaman: 2500000, bunga_persen: 1.5, tenor_bulan: 5, status_pinjaman: 'Lunas', catatan_validasi: 'Selesai seluruh tenor' },
+        { id_pinjaman: 6, id_anggota: 6, id_pengurus: 1, tgl_pinjam: '2026-06-01', jumlah_pinjaman: 1000000, bunga_persen: 1.5, tenor_bulan: 2, status_pinjaman: 'Lunas', catatan_validasi: 'Lunas lebih awal' },
+        { id_pinjaman: 7, id_anggota: 7, id_pengurus: 2, tgl_pinjam: '2026-06-15', jumlah_pinjaman: 1500000, bunga_persen: 1.5, tenor_bulan: 3, status_pinjaman: 'Lunas', catatan_validasi: 'Terverifikasi bendahara' },
+        { id_pinjaman: 8, id_anggota: 8, id_pengurus: 4, tgl_pinjam: '2026-07-02', jumlah_pinjaman: 2000000, bunga_persen: 1.5, tenor_bulan: 4, status_pinjaman: 'Lunas', catatan_validasi: 'Terverifikasi staff' },
+        { id_pinjaman: 9, id_anggota: 9, id_pengurus: 5, tgl_pinjam: '2026-07-20', jumlah_pinjaman: 1000000, bunga_persen: 1.5, tenor_bulan: 2, status_pinjaman: 'Lunas', catatan_validasi: 'Lunas tanpa tunggakan' },
+        { id_pinjaman: 10, id_anggota: 10, id_pengurus: 1, tgl_pinjam: '2026-08-05', jumlah_pinjaman: 4000000, bunga_persen: 1.5, tenor_bulan: 6, status_pinjaman: 'Ditolak', catatan_validasi: 'Saldo simpanan belum mencukupi plafon' },
+        { id_pinjaman: 11, id_anggota: 3, id_pengurus: 4, tgl_pinjam: '2026-09-01', jumlah_pinjaman: 2000000, bunga_persen: 1.5, tenor_bulan: 4, status_pinjaman: 'Aktif', catatan_validasi: 'Pinjaman kedua setelah yang pertama lunas' },
+        { id_pinjaman: 12, id_anggota: 4, id_pengurus: 5, tgl_pinjam: '2026-09-10', jumlah_pinjaman: 3000000, bunga_persen: 1.2, tenor_bulan: 6, status_pinjaman: 'Aktif', catatan_validasi: 'Disetujui untuk modal usaha' },
+        { id_pinjaman: 13, id_anggota: 5, id_pengurus: 1, tgl_pinjam: '2026-10-12', jumlah_pinjaman: 1500000, bunga_persen: 1.5, tenor_bulan: 3, status_pinjaman: 'Aktif', catatan_validasi: 'Disetujui ketua koperasi' },
+        { id_pinjaman: 14, id_anggota: 6, id_pengurus: 2, tgl_pinjam: '2026-10-15', jumlah_pinjaman: 2500000, bunga_persen: 1.5, tenor_bulan: 5, status_pinjaman: 'Aktif', catatan_validasi: 'Disetujui bendahara' },
+        { id_pinjaman: 16, id_anggota: 8, id_pengurus: 3, tgl_pinjam: '2026-11-05', jumlah_pinjaman: 1200000, bunga_persen: 1.5, tenor_bulan: 3, status_pinjaman: 'Aktif', catatan_validasi: 'Disetujui sesuai saldo simpanan' }
+    ],
+    angsuran: [
+        { id_angsuran: 1, id_pinjaman: 1, id_pengurus: 2, angsuran_ke: 1, tgl_bayar: '2026-11-01', nominal_bayar: 1045000 },
+        { id_angsuran: 2, id_pinjaman: 1, id_pengurus: 2, angsuran_ke: 2, tgl_bayar: '2026-12-01', nominal_bayar: 1045000 },
+        { id_angsuran: 3, id_pinjaman: 2, id_pengurus: 2, angsuran_ke: 1, tgl_bayar: '2026-11-05', nominal_bayar: 1726000 },
+        { id_angsuran: 4, id_pinjaman: 3, id_pengurus: 4, angsuran_ke: 1, tgl_bayar: '2026-04-10', nominal_bayar: 522500 },
+        { id_angsuran: 5, id_pinjaman: 3, id_pengurus: 4, angsuran_ke: 2, tgl_bayar: '2026-05-10', nominal_bayar: 522500 },
+        { id_angsuran: 6, id_pinjaman: 3, id_pengurus: 4, angsuran_ke: 3, tgl_bayar: '2026-06-10', nominal_bayar: 522500 },
+        { id_angsuran: 7, id_pinjaman: 4, id_pengurus: 5, angsuran_ke: 1, tgl_bayar: '2026-05-12', nominal_bayar: 530000 },
+        { id_angsuran: 8, id_pinjaman: 4, id_pengurus: 5, angsuran_ke: 2, tgl_bayar: '2026-06-12', nominal_bayar: 530000 },
+        { id_angsuran: 9, id_pinjaman: 4, id_pengurus: 5, angsuran_ke: 3, tgl_bayar: '2026-07-12', nominal_bayar: 530000 },
+        { id_angsuran: 10, id_pinjaman: 4, id_pengurus: 5, angsuran_ke: 4, tgl_bayar: '2026-08-12', nominal_bayar: 530000 },
+        { id_angsuran: 11, id_pinjaman: 6, id_pengurus: 2, angsuran_ke: 1, tgl_bayar: '2026-07-01', nominal_bayar: 515000 },
+        { id_angsuran: 12, id_pinjaman: 6, id_pengurus: 2, angsuran_ke: 2, tgl_bayar: '2026-08-01', nominal_bayar: 515000 },
+        { id_angsuran: 13, id_pinjaman: 11, id_pengurus: 4, angsuran_ke: 1, tgl_bayar: '2026-10-01', nominal_bayar: 530000 },
+        { id_angsuran: 14, id_pinjaman: 11, id_pengurus: 4, angsuran_ke: 2, tgl_bayar: '2026-11-01', nominal_bayar: 530000 },
+        { id_angsuran: 15, id_pinjaman: 12, id_pengurus: 5, angsuran_ke: 1, tgl_bayar: '2026-10-10', nominal_bayar: 536000 }
+    ],
+    unit_usaha_sembako: [
+        { id_transaksi_sembako: 1, id_anggota: 1, id_pengurus: 7, tgl_belanja: '2026-10-02', nama_barang: 'Beras Premium 5kg', jumlah_barang: 2, total_harga: 145000 },
+        { id_transaksi_sembako: 2, id_anggota: 2, id_pengurus: 7, tgl_belanja: '2026-10-03', nama_barang: 'Minyak Goreng 2L', jumlah_barang: 3, total_harga: 105000 },
+        { id_transaksi_sembako: 3, id_anggota: 3, id_pengurus: 8, tgl_belanja: '2026-10-04', nama_barang: 'Gula Pasir 1kg', jumlah_barang: 5, total_harga: 85000 },
+        { id_transaksi_sembako: 4, id_anggota: 4, id_pengurus: 7, tgl_belanja: '2026-10-05', nama_barang: 'Telur Ayam Ras 1kg', jumlah_barang: 2, total_harga: 56000 },
+        { id_transaksi_sembako: 5, id_anggota: 5, id_pengurus: 8, tgl_belanja: '2026-10-06', nama_barang: 'Tepung Terigu 1kg', jumlah_barang: 4, total_harga: 48000 },
+        { id_transaksi_sembako: 6, id_anggota: 6, id_pengurus: 6, tgl_belanja: '2026-10-07', nama_barang: 'Beras Medium 10kg', jumlah_barang: 1, total_harga: 130000 },
+        { id_transaksi_sembako: 7, id_anggota: 7, id_pengurus: 7, tgl_belanja: '2026-10-08', nama_barang: 'Garam Dapur Halus', jumlah_barang: 10, total_harga: 25000 },
+        { id_transaksi_sembako: 8, id_anggota: 8, id_pengurus: 8, tgl_belanja: '2026-10-09', nama_barang: 'Kecap Manis Botol 600ml', jumlah_barang: 2, total_harga: 44000 },
+        { id_transaksi_sembako: 9, id_anggota: 9, id_pengurus: 7, tgl_belanja: '2026-10-10', nama_barang: 'Mie Instan 1 Kardus', jumlah_barang: 1, total_harga: 115000 },
+        { id_transaksi_sembako: 10, id_anggota: 1, id_pengurus: 8, tgl_belanja: '2026-10-11', nama_barang: 'Kopi Bubuk Kapal 500g', jumlah_barang: 2, total_harga: 64000 },
+        { id_transaksi_sembako: 11, id_anggota: 2, id_pengurus: 6, tgl_belanja: '2026-10-12', nama_barang: 'Teh Celup Kotak', jumlah_barang: 5, total_harga: 35000 },
+        { id_transaksi_sembako: 12, id_anggota: 3, id_pengurus: 7, tgl_belanja: '2026-10-13', nama_barang: 'Susu Kental Manis Kaleng', jumlah_barang: 4, total_harga: 52000 },
+        { id_transaksi_sembako: 13, id_anggota: 4, id_pengurus: 8, tgl_belanja: '2026-10-14', nama_barang: 'Sabun Cuci Piring 800ml', jumlah_barang: 3, total_harga: 42000 },
+        { id_transaksi_sembako: 14, id_anggota: 5, id_pengurus: 7, tgl_belanja: '2026-10-15', nama_barang: 'Gas LPG 3kg', jumlah_barang: 2, total_harga: 40000 },
+        { id_transaksi_sembako: 16, id_anggota: 8, id_pengurus: 6, tgl_belanja: '2026-10-17', nama_barang: 'Minyak Goreng 1L', jumlah_barang: 2, total_harga: 36000 }
+    ]
+};
+
+const STORAGE_KEY = 'kopdes_merah_putih_db_v1';
+let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(DEFAULT_DB));
+
+function saveDB() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    renderAll();
+}
+
+function resetDemoData() {
+    if (confirm('Reset seluruh data transaksi kembali ke dataset awal SQL?')) {
+        db = JSON.parse(JSON.stringify(DEFAULT_DB));
+        saveDB();
+        showAlert('Data berhasil dikembalikan ke kondisi awal SQL!', 'info');
+    }
+}
+
+function formatRupiah(num) {
+    return 'Rp ' + Number(num).toLocaleString('id-ID');
+}
+
+function showAlert(msg, type = 'success') {
+    const box = document.getElementById('alertBox');
+    box.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+        ${msg}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchTab(tabName) {
+    document.querySelectorAll('.section-page').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    document.getElementById('nav-' + tabName).classList.add('active');
+    document.getElementById('alertBox').innerHTML = '';
+}
+
+// ==================== RENDER FUNCTIONS ====================
+function renderDashboard() {
+    const aktifCount = db.anggota.filter(a => a.status_aktif === 'Aktif').length;
+    const totalSimp = db.transaksi_simpanan.reduce((s, x) => s + Number(x.nominal_simpan), 0);
+    const totalPinjAktif = db.pengajuan_pinjaman.filter(p => p.status_pinjaman === 'Aktif').reduce((s, x) => s + Number(x.jumlah_pinjaman), 0);
+    const totalSembako = db.unit_usaha_sembako.reduce((s, x) => s + Number(x.total_harga), 0);
+
+    document.getElementById('statAnggota').textContent = aktifCount + ' Warga';
+    document.getElementById('statSimpanan').textContent = formatRupiah(totalSimp);
+    document.getElementById('statPinjaman').textContent = formatRupiah(totalPinjAktif);
+    document.getElementById('statSembako').textContent = formatRupiah(totalSembako);
+
+    // DQL 1: GROUP BY Dusun
+    const dusunMap = {};
+    db.transaksi_simpanan.forEach(ts => {
+        const ag = db.anggota.find(a => a.id_anggota === ts.id_anggota);
+        if (!ag) return;
+        if (!dusunMap[ag.dusun]) dusunMap[ag.dusun] = { count: 0, total: 0 };
+        dusunMap[ag.dusun].count++;
+        dusunMap[ag.dusun].total += Number(ts.nominal_simpan);
+    });
+    const dusunRows = Object.entries(dusunMap).sort((a, b) => b[1].total - a[1].total);
+    document.getElementById('tblDqlDusun').innerHTML = dusunRows.map(([dusun, val]) => `
+        <tr>
+            <td class="fw-semibold">Dusun ${dusun}</td>
+            <td class="text-center"><span class="badge bg-secondary bg-opacity-10 text-dark">${val.count}x</span></td>
+            <td class="text-end fw-bold text-success">${formatRupiah(val.total)}</td>
+        </tr>
+    `).join('');
+
+    // DQL 2: Subquery AVG Pinjaman
+    const avgPinj = db.pengajuan_pinjaman.reduce((s, p) => s + Number(p.jumlah_pinjaman), 0) / (db.pengajuan_pinjaman.length || 1);
+    const aboveAvg = db.pengajuan_pinjaman.filter(p => Number(p.jumlah_pinjaman) > avgPinj).sort((a, b) => b.jumlah_pinjaman - a.jumlah_pinjaman);
+    document.getElementById('tblDqlSubquery').innerHTML = aboveAvg.map(p => {
+        const ag = db.anggota.find(a => a.id_anggota === p.id_anggota) || { nama_anggota: '-' };
+        const badge = p.status_pinjaman === 'Aktif' ? 'warning text-dark' : (p.status_pinjaman === 'Lunas' ? 'success' : 'danger');
+        return `<tr>
+            <td class="text-muted fw-semibold">#${p.id_pinjaman}</td>
+            <td class="fw-semibold">${ag.nama_anggota}</td>
+            <td class="text-end fw-bold">${formatRupiah(p.jumlah_pinjaman)}</td>
+            <td class="text-center">${p.tenor_bulan} Bln</td>
+            <td class="text-center"><span class="badge rounded-pill bg-${badge} px-3">${p.status_pinjaman}</span></td>
+        </tr>`;
+    }).join('');
+}
+
+function renderAnggota() {
+    document.getElementById('badgeTotalAnggota').textContent = db.anggota.length + ' Warga';
+    document.getElementById('tblAnggota').innerHTML = db.anggota.map(a => `
+        <tr>
+            <td>${a.id_anggota}</td>
+            <td>
+                <div class="fw-bold">${a.nama_anggota}</div>
+                <div class="text-muted small">${a.nik}</div>
+            </td>
+            <td>Dusun ${a.dusun}, RW ${a.rw}</td>
+            <td>${a.no_hp}</td>
+            <td class="text-center">
+                <span class="badge rounded-pill bg-${a.status_aktif === 'Aktif' ? 'success' : 'secondary'} px-3">${a.status_aktif}</span>
+            </td>
+            <td class="text-center">
+                <button onclick="toggleStatusAnggota(${a.id_anggota})" class="btn btn-sm btn-outline-secondary">Ubah Status</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function renderSimpanan() {
+    document.getElementById('badgeTotalSimpanan').textContent = db.transaksi_simpanan.length + ' Transaksi';
+    const sorted = [...db.transaksi_simpanan].sort((a, b) => b.id_simpanan - a.id_simpanan);
+    document.getElementById('tblSimpanan').innerHTML = sorted.map(s => {
+        const ag = db.anggota.find(a => a.id_anggota === s.id_anggota) || { nama_anggota: '-' };
+        const jn = db.jenis_simpanan.find(j => j.id_jenis_simpanan === s.id_jenis_simpanan) || { nama_jenis: '-' };
+        const pg = db.pengurus.find(p => p.id_pengurus === s.id_pengurus) || { nama_pengurus: '-' };
+        return `<tr>
+            <td>#${s.id_simpanan}</td>
+            <td class="fw-semibold">${ag.nama_anggota}</td>
+            <td><span class="badge bg-info text-dark">${jn.nama_jenis}</span></td>
+            <td>${s.tgl_simpan}</td>
+            <td class="text-end fw-bold text-success">${formatRupiah(s.nominal_simpan)}</td>
+            <td class="small text-muted">${pg.nama_pengurus}</td>
+        </tr>`;
+    }).join('');
+}
+
+function renderPinjamanAngsuran() {
+    const sortedPinj = [...db.pengajuan_pinjaman].sort((a, b) => b.id_pinjaman - a.id_pinjaman);
+    document.getElementById('tblPinjaman').innerHTML = sortedPinj.map(p => {
+        const ag = db.anggota.find(a => a.id_anggota === p.id_anggota) || { nama_anggota: '-' };
+        const badge = p.status_pinjaman === 'Aktif' ? 'warning text-dark' : (p.status_pinjaman === 'Lunas' ? 'success' : 'danger');
+        const aksi = p.status_pinjaman === 'Aktif'
+            ? `<button onclick="lunaskanPinjaman(${p.id_pinjaman})" class="btn btn-sm btn-outline-success">Lunaskan</button>`
+            : `<span class="text-muted small">-</span>`;
+        return `<tr>
+            <td>#${p.id_pinjaman}</td>
+            <td>
+                <div class="fw-semibold">${ag.nama_anggota}</div>
+                <div class="small text-muted">${p.catatan_validasi || '-'}</div>
+            </td>
+            <td class="text-end fw-bold">${formatRupiah(p.jumlah_pinjaman)}</td>
+            <td class="text-center">${p.tenor_bulan} Bln</td>
+            <td class="text-center"><span class="badge rounded-pill bg-${badge} px-3">${p.status_pinjaman}</span></td>
+            <td class="text-center">${aksi}</td>
+        </tr>`;
+    }).join('');
+
+    const sortedAng = [...db.angsuran].sort((a, b) => b.id_angsuran - a.id_angsuran).slice(0, 10);
+    document.getElementById('tblAngsuran').innerHTML = sortedAng.map(ang => {
+        const pinj = db.pengajuan_pinjaman.find(p => p.id_pinjaman === ang.id_pinjaman);
+        const ag = pinj ? (db.anggota.find(a => a.id_anggota === pinj.id_anggota) || { nama_anggota: '-' }) : { nama_anggota: '-' };
+        return `<tr>
+            <td>#${ang.id_pinjaman}</td>
+            <td class="fw-semibold">${ag.nama_anggota}</td>
+            <td class="text-center">${ang.angsuran_ke}</td>
+            <td class="text-end fw-semibold">${formatRupiah(ang.nominal_bayar)}</td>
+        </tr>`;
+    }).join('');
+}
+
+function renderSembako() {
+    document.getElementById('badgeTotalSembako').textContent = db.unit_usaha_sembako.length + ' Transaksi';
+    const sorted = [...db.unit_usaha_sembako].sort((a, b) => b.id_transaksi_sembako - a.id_transaksi_sembako);
+    document.getElementById('tblSembako').innerHTML = sorted.map(u => {
+        const ag = db.anggota.find(a => a.id_anggota === u.id_anggota) || { nama_anggota: '-' };
+        return `<tr>
+            <td>#${u.id_transaksi_sembako}</td>
+            <td>
+                <div class="fw-semibold">${ag.nama_anggota}</div>
+                <div class="small text-muted">${u.tgl_belanja}</div>
+            </td>
+            <td>${u.nama_barang}</td>
+            <td class="text-center">${u.jumlah_barang}</td>
+            <td class="text-end fw-bold">${formatRupiah(u.total_harga)}</td>
+            <td class="text-center">
+                <button onclick="hapusSembako(${u.id_transaksi_sembako})" class="btn btn-sm btn-outline-danger">Batal</button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function populateDropdowns() {
+    const anggotaAktif = db.anggota.filter(a => a.status_aktif === 'Aktif');
+    const optAnggota = anggotaAktif.map(a => `<option value="${a.id_anggota}">${a.nama_anggota} (Dusun ${a.dusun})</option>`).join('');
+    document.getElementById('simAnggota').innerHTML = optAnggota;
+    document.getElementById('pinAnggota').innerHTML = optAnggota;
+    document.getElementById('semAnggota').innerHTML = optAnggota;
+
+    const optPengurus = db.pengurus.map(p => `<option value="${p.id_pengurus}">${p.nama_pengurus} — ${p.jabatan}</option>`).join('');
+    document.getElementById('simPengurus').innerHTML = optPengurus;
+    document.getElementById('pinPengurus').innerHTML = optPengurus;
+    document.getElementById('angPengurus').innerHTML = optPengurus;
+    document.getElementById('semPengurus').innerHTML = optPengurus;
+
+    document.getElementById('simJenis').innerHTML = db.jenis_simpanan.map(j =>
+        `<option value="${j.id_jenis_simpanan}" data-nominal="${j.nominal_wajib_setor}">${j.nama_jenis} (Standar: ${formatRupiah(j.nominal_wajib_setor)})</option>`
+    ).join('');
+
+    const pinjAktif = db.pengajuan_pinjaman.filter(p => p.status_pinjaman === 'Aktif');
+    document.getElementById('angPinjaman').innerHTML = pinjAktif.map(p => {
+        const ag = db.anggota.find(a => a.id_anggota === p.id_anggota) || { nama_anggota: '-' };
+        return `<option value="${p.id_pinjaman}">Pinjaman #${p.id_pinjaman} — ${ag.nama_anggota} (${formatRupiah(p.jumlah_pinjaman)})</option>`;
+    }).join('');
+
+    updateNominalDefault();
+    autoAngsuranKe();
+}
+
+function updateNominalDefault() {
+    const sel = document.getElementById('simJenis');
+    if (!sel.options.length) return;
+    const nom = sel.options[sel.selectedIndex].getAttribute('data-nominal');
+    document.getElementById('simNominal').value = Number(nom) > 0 ? nom : 100000;
+}
+
+function autoAngsuranKe() {
+    const idPinj = Number(document.getElementById('angPinjaman').value);
+    const existing = db.angsuran.filter(a => a.id_pinjaman === idPinj).length;
+    document.getElementById('angKe').value = existing + 1;
+}
+
+// ==================== CRUD HANDLERS ====================
+function tambahAnggota(e) {
+    e.preventDefault();
+    const nik = document.getElementById('inpNik').value.trim();
+    if (db.anggota.some(a => a.nik === nik)) {
+        showAlert('<strong>Gagal:</strong> NIK sudah terdaftar di tabel Anggota_Desa!', 'danger');
+        return;
+    }
+    const nextId = Math.max(...db.anggota.map(a => a.id_anggota), 0) + 1;
+    db.anggota.push({
+        id_anggota: nextId,
+        nik: nik,
+        nama_anggota: document.getElementById('inpNama').value.trim(),
+        dusun: document.getElementById('inpDusun').value,
+        rw: document.getElementById('inpRw').value.trim(),
+        no_hp: document.getElementById('inpHp').value.trim(),
+        tgl_daftar: document.getElementById('inpTglDaftar').value,
+        status_aktif: 'Aktif'
+    });
+    e.target.reset();
+    setDefaultDates();
+    saveDB();
+    showAlert('Anggota baru berhasil didaftarkan ke <strong>Anggota_Desa</strong>!');
+}
+
+function toggleStatusAnggota(id) {
+    const ag = db.anggota.find(a => a.id_anggota === id);
+    if (ag) {
+        ag.status_aktif = ag.status_aktif === 'Aktif' ? 'Nonaktif' : 'Aktif';
+        saveDB();
+        showAlert(`Status keanggotaan <strong>${ag.nama_anggota}</strong> diubah menjadi <strong>${ag.status_aktif}</strong>.`);
+    }
+}
+
+function tambahSimpanan(e) {
+    e.preventDefault();
+    const nextId = Math.max(...db.transaksi_simpanan.map(s => s.id_simpanan), 0) + 1;
+    db.transaksi_simpanan.push({
+        id_simpanan: nextId,
+        id_anggota: Number(document.getElementById('simAnggota').value),
+        id_jenis_simpanan: Number(document.getElementById('simJenis').value),
+        id_pengurus: Number(document.getElementById('simPengurus').value),
+        tgl_simpan: document.getElementById('simTgl').value,
+        nominal_simpan: Number(document.getElementById('simNominal').value)
+    });
+    saveDB();
+    showAlert('Transaksi setoran simpanan berhasil dicatat ke <strong>Transaksi_Simpanan</strong>!');
+}
+
+function tambahPinjaman(e) {
+    e.preventDefault();
+    const idAnggota = Number(document.getElementById('pinAnggota').value);
+    const hasActive = db.pengajuan_pinjaman.some(p => p.id_anggota === idAnggota && p.status_pinjaman === 'Aktif');
+    if (hasActive) {
+        showAlert('<strong>Ditolak Aturan Bisnis #5:</strong> Anggota ini masih memiliki pinjaman berstatus <b>Aktif</b> yang belum lunas!', 'warning');
+        return;
+    }
+    const nextId = Math.max(...db.pengajuan_pinjaman.map(p => p.id_pinjaman), 0) + 1;
+    db.pengajuan_pinjaman.push({
+        id_pinjaman: nextId,
+        id_anggota: idAnggota,
+        id_pengurus: Number(document.getElementById('pinPengurus').value),
+        tgl_pinjam: document.getElementById('pinTgl').value,
+        jumlah_pinjaman: Number(document.getElementById('pinJumlah').value),
+        bunga_persen: Number(document.getElementById('pinBunga').value),
+        tenor_bulan: Number(document.getElementById('pinTenor').value),
+        status_pinjaman: 'Aktif',
+        catatan_validasi: document.getElementById('pinCatatan').value.trim()
+    });
+    saveDB();
+    showAlert('Pengajuan pinjaman berhasil disetujui & disimpan ke <strong>Pengajuan_Pinjaman</strong>!');
+}
+
+function lunaskanPinjaman(idPinj) {
+    const pinj = db.pengajuan_pinjaman.find(p => p.id_pinjaman === idPinj);
+    if (pinj) {
+        pinj.status_pinjaman = 'Lunas';
+        pinj.catatan_validasi = 'Lunas seluruh cicilan';
+        saveDB();
+        showAlert(`Pinjaman <strong>#${idPinj}</strong> berhasil diperbarui menjadi <strong>Lunas</strong>!`);
+    }
+}
+
+function tambahAngsuran(e) {
+    e.preventDefault();
+    const idPinj = Number(document.getElementById('angPinjaman').value);
+    const ke = Number(document.getElementById('angKe').value);
+    const nextId = Math.max(...db.angsuran.map(a => a.id_angsuran), 0) + 1;
+    db.angsuran.push({
+        id_angsuran: nextId,
+        id_pinjaman: idPinj,
+        id_pengurus: Number(document.getElementById('angPengurus').value),
+        angsuran_ke: ke,
+        tgl_bayar: document.getElementById('angTgl').value,
+        nominal_bayar: Number(document.getElementById('angNominal').value)
+    });
+    saveDB();
+    showAlert(`Pembayaran angsuran ke-${ke} untuk Pinjaman #${idPinj} berhasil dicatat!`);
+}
+
+function tambahSembako(e) {
+    e.preventDefault();
+    const nextId = Math.max(...db.unit_usaha_sembako.map(u => u.id_transaksi_sembako), 0) + 1;
+    db.unit_usaha_sembako.push({
+        id_transaksi_sembako: nextId,
+        id_anggota: Number(document.getElementById('semAnggota').value),
+        id_pengurus: Number(document.getElementById('semPengurus').value),
+        tgl_belanja: document.getElementById('semTgl').value,
+        nama_barang: document.getElementById('semBarang').value.trim(),
+        jumlah_barang: Number(document.getElementById('semJumlah').value),
+        total_harga: Number(document.getElementById('semTotal').value)
+    });
+    document.getElementById('semBarang').value = '';
+    document.getElementById('semTotal').value = '';
+    saveDB();
+    showAlert('Transaksi belanja sembako berhasil disimpan ke <strong>Unit_Usaha_Sembako</strong>!');
+}
+
+function hapusSembako(id) {
+    if (confirm('Batalkan dan hapus transaksi sembako #' + id + '?')) {
+        db.unit_usaha_sembako = db.unit_usaha_sembako.filter(u => u.id_transaksi_sembako !== id);
+        saveDB();
+        showAlert(`Transaksi sembako <strong>#${id}</strong> berhasil dibatalkan.`, 'warning');
+    }
+}
+
+function setDefaultDates() {
+    const today = new Date().toISOString().split('T')[0];
+    ['inpTglDaftar', 'simTgl', 'pinTgl', 'angTgl', 'semTgl'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = today;
+    });
+}
+
+function renderAll() {
+    renderDashboard();
+    renderAnggota();
+    renderSimpanan();
+    renderPinjamanAngsuran();
+    renderSembako();
+    populateDropdowns();
+}
+
+// Init
+setDefaultDates();
+renderAll();
+</script>
+</body>
+</html>
